@@ -34,5 +34,25 @@ with as_file(files("pystats19.data").joinpath("pystats19_prebuilt_schema.pkl")) 
     stats19_source_domain = stats19_prebuilt_index["STATS19_SOURCE_DOMAIN"]
     stats19_source_directory = stats19_prebuilt_index["STATS19_SOURCE_DIRECTORY"]
 
+# Refresh the file catalog without rebuilding the bundled parsing schema.
+# https://www.gov.uk/government/statistical-data-sets/road-safety-open-data
+# This is a snapshot of final releases, not provisional mid-year data.
+_LATEST_FINAL_YEAR = 2025
+for _slug, _table in (("collision", "Accident"), ("vehicle", "Vehicle"), ("casualty", "Casualty")):
+    _prefix = stats19_prebuilt_index["STATS19_FILENAME_PREFIX"] + _slug + "-"
+    for _year in range(2023, _LATEST_FINAL_YEAR + 1):
+        _filename = f"{_prefix}{_year}.csv"
+        if _filename not in stats19_data_files:
+            stats19_data_files.append(_filename)
+        stats19_file_table[_filename] = _table
+        stats19_file_year[_filename] = [_year]
+
+    stats19_file_year[f"{_prefix}1979-latest-published-year.csv"] = list(
+        range(1979, _LATEST_FINAL_YEAR + 1)
+    )
+    stats19_file_year[f"{_prefix}last-5-years.csv"] = list(
+        range(_LATEST_FINAL_YEAR - 4, _LATEST_FINAL_YEAR + 1)
+    )
+
 logger = getLogger(__name__)
 logger.setLevel(logging.INFO)
