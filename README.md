@@ -44,6 +44,18 @@ $ pip install pystats19-0.1.0-py3-none-any.whl
 
 `list_files()` can list all available stats19 dataset files, which can be simply filtered by passing `year` and `table` arguments. 
 
+The catalog includes final annual files through 2025. To select the annual
+collision file without downloading a multi-year archive:
+
+```python
+from pystats19.read import list_files, load
+
+filename = next(name for name in list_files(year=2025, table="collision")
+                if name.endswith("-2025.csv"))
+collisions = load(filename, auto_download=True)
+```
+
+
 Here, you could specify the table name as `casualty`, `collision`, or `vehicle`. Those files could be merged by the `accident_index` key.
 
 ```python
